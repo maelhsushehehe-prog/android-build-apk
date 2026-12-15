@@ -1,0 +1,29 @@
+.gradle/
+build/
+*/build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+.cxx/
+.cxx/
+.cxx/
+.cxx/
+local.properties
+app/keys/keystore
+
+# ── Adicionado: regras de segurança ────────────────────────
+# Bibliotecas nativas pre-compiladas do APK (qualquer local),
+# EXCETO as de app/src/main/jniLibs: elas fazem parte da source e
+# precisam ir para o GitHub, senao o APK do Actions sai sem o motor do jogo.
+*.so
+!app/src/main/jniLibs/**/*.so
+
+# Keystores e certificados
+*.jks
+*.keystore
+
+# Arquivos temporários
+*.tmp
+*.temp

@@ -1,0 +1,31 @@
+{
+  "version": "build_1.0.1",
+  "update": false,
+  "update_url": "",
+  "files": [
+    {
+      "path": "cef/inventario.html",
+      "url": "https://pride-russia-game.ru/updates/files/cef/inventario.html"
+    },
+    {
+      "path": "cef/hotbar.html",
+      "url": "https://pride-russia-game.ru/updates/files/cef/hotbar.html"
+    },
+    {
+      "path": "cef/indicador-interacao.html",
+      "url": "https://pride-russia-game.ru/updates/files/cef/indicador-interacao.html"
+    },
+    {
+      "path": "cef/roda-interacao.html",
+      "url": "https://pride-russia-game.ru/updates/files/cef/roda-interacao.html"
+    },
+    {
+      "path": "cef/selecao-personagem.html",
+      "url": "https://pride-russia-game.ru/updates/files/cef/selecao-personagem.html"
+    },
+    {
+      "path": "cef/criacao-personagem.html",
+      "url": "https://pride-russia-game.ru/updates/files/cef/criacao-personagem.html"
+    }
+  ]
+}

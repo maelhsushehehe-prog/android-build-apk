@@ -1,0 +1,138 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.7/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:injectCrashlyticsMappingFileIdDebug UP-TO-DATE
+> Task :app:processDebugGoogleServices UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:472: error: cannot find symbol
+        if (mHotbarWebView != null) {
+            ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:473: error: cannot find symbol
+            mHotbarWebView.destroy();
+            ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:474: error: cannot find symbol
+            mHotbarWebView = null;
+            ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:690: error: cannot find symbol
+        if (mHotbarWebView != null) return;
+            ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:692: error: cannot find symbol
+        mHotbarWebView = new android.webkit.WebView(this) {
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:704: error: cannot find symbol
+        mHotbarWebView.setBackgroundColor(0);
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:705: error: cannot find symbol
+        mHotbarWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:706: error: cannot find symbol
+        mHotbarWebView.getSettings().setJavaScriptEnabled(true);
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:707: error: cannot find symbol
+        mHotbarWebView.getSettings().setAllowFileAccess(true);
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:708: error: cannot find symbol
+        mHotbarWebView.getSettings().setAllowFileAccessFromFileURLs(true);
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:709: error: cannot find symbol
+        mHotbarWebView.getSettings().setAllowUniversalAccessFromFileURLs(true);
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:712: error: cannot find symbol
+        mHotbarWebView.addJavascriptInterface(new Object() {
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:736: error: cannot find symbol
+        if (root != null) root.addView(mHotbarWebView, lp);
+                                       ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:739: error: cannot find symbol
+        mHotbarWebView.setVisibility(View.GONE);
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:740: error: cannot find symbol
+        mHotbarWebView.loadUrl(loadCefUrl("hotbar.html"));
+        ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:749: error: cannot find symbol
+            if (mHotbarWebView == null) return;
+                ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:750: error: cannot find symbol
+            mHotbarWebView.evaluateJavascript(
+            ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:762: error: cannot find symbol
+            if (mHotbarWebView == null) return;
+                ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+C:\Users\Administrator\Downloads\source fivem\app\src\main\java\com\lurion\rp\SAMP.java:763: error: cannot find symbol
+            mHotbarWebView.evaluateJavascript(
+            ^
+  symbol:   variable mHotbarWebView
+  location: class SAMP
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+19 errors
+
+> Task :app:compileDebugJavaWithJavac FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugJavaWithJavac'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info option to get more log output.
+> Run with --scan to get full insights.
+
+BUILD FAILED in 11m 50s
+18 actionable tasks: 1 executed, 17 up-to-date
+BUILD_FAILED 

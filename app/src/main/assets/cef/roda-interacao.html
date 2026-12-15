@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roda de Interação</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{width:100%;height:100%;overflow:hidden;pointer-events:none;}
+  body{
+    background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Segoe UI',Roboto,Arial,sans-serif;
+  }
+  #wheel{
+    width:min(92vh,92vw);height:min(92vh,92vw);
+    max-width:560px;max-height:560px;
+    filter:drop-shadow(0 6px 18px rgba(0,0,0,.55));
+    pointer-events:all;
+    animation:pop .22s ease-out;
+    user-select:none;-webkit-user-select:none;
+  }
+  @keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+  .seg{fill:rgba(22,22,24,.72);stroke:rgba(255,255,255,.6);stroke-width:1;cursor:pointer;transition:fill .15s;}
+  .slot:hover .seg,.slot:active .seg{fill:rgba(255,255,255,.22);}
+  .slot .ico{fill:#fff;pointer-events:none;}
+  .slot text{fill:#fff;font-size:10px;text-anchor:middle;pointer-events:none;}
+  .core{fill:rgba(22,22,24,.75);stroke:rgba(255,255,255,.75);stroke-width:1.2;cursor:pointer;transition:fill .15s;}
+  .close:hover .core,.close:active .core{fill:rgba(220,50,50,.6);}
+  .x{stroke:#fff;stroke-width:2.6;stroke-linecap:round;pointer-events:none;}
+</style>
+</head>
+<body>
+<svg id="wheel" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg"></svg>
+<script>
+const CX=150,CY=150,R=130,r=52,MID=91;
+const ICONS={
+  help:'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H8c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z',
+  bag:'M6.5 5H8V3h8v2h1.5A2.5 2.5 0 0 1 20 7.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7.5A2.5 2.5 0 0 1 6.5 5zM8 12v2h8v-2z',
+  list:'M3 5h2v2H3zm4 0h14v2H7zM3 11h2v2H3zm4 0h14v2H7zM3 17h2v2H3zm4 0h14v2H7z',
+  cart:'M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z',
+  star:'M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z',
+  user:'M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z'
+};
+const ITEMS=[
+  {label:'Inventário',      icon:'bag',  cmd:'inventario'},
+  {label:'Missões',         icon:'list', cmd:'missoes'},
+  {label:'Loja',            icon:'cart', cmd:'loja'},
+  {label:'Anim. Favoritas', icon:'star', cmd:'animacoes'},
+  {label:'Ajuda',           icon:'help', cmd:'ajuda'},
+  {label:'Jogador',         icon:'user', cmd:'jogador'},
+  {label:'Reportar',        icon:'help', cmd:'reportar'},
+  {label:'Organização',     icon:'help', cmd:'organizacao'}
+];
+const pt=(rad,deg)=>{const a=deg*Math.PI/180;return[CX+rad*Math.sin(a),CY-rad*Math.cos(a)];};
+const f=n=>n.toFixed(2);
+function sector(a0,a1){
+  const[x0,y0]=pt(R,a0),[x1,y1]=pt(R,a1),[x2,y2]=pt(r,a1),[x3,y3]=pt(r,a0);
+  return`M${f(x0)} ${f(y0)}A${R} ${R} 0 0 1 ${f(x1)} ${f(y1)}L${f(x2)} ${f(y2)}A${r} ${r} 0 0 0 ${f(x3)} ${f(y3)}Z`;
+}
+let html='';
+ITEMS.forEach((it,i)=>{
+  const a0=i*45,a1=a0+45,[mx,my]=pt(MID,a0+22.5);
+  html+=`<g class="slot" data-cmd="${it.cmd}">
+    <path class="seg" d="${sector(a0,a1)}"/>
+    <g class="ico" transform="translate(${f(mx-11)},${f(my-25)}) scale(.92)"><path fill-rule="evenodd" d="${ICONS[it.icon]}"/></g>
+    <text x="${f(mx)}" y="${f(my+13)}">${it.label}</text>
+  </g>`;
+});
+html+=`<g class="close" id="btnClose"><circle class="core" cx="${CX}" cy="${CY}" r="${r}"/>
+  <path class="x" d="M141 141L159 159M159 141L141 159"/></g>`;
+document.getElementById('wheel').innerHTML=html;
+
+document.getElementById('wheel').addEventListener('click',function(e){
+  const slot=e.target.closest('[data-cmd]');
+  if(slot){
+    const cmd=slot.getAttribute('data-cmd');
+    if(window.RodaInteracao) window.RodaInteracao.onItemSelected(cmd);
+    return;
+  }
+  if(e.target.closest('#btnClose')){
+    if(window.RodaInteracao) window.RodaInteracao.fechar();
+  }
+});
+</script>
+</body>
+</html>

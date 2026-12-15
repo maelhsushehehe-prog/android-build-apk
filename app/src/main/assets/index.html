@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tela de carregamento</title>
+<meta name="claude:search" content="Tela de carregamento de servidor de jogo com vídeo de carros à noite ao fundo e a palavra REALIDADE grande no centro. No canto inferior esquerdo há um player de música com capa, controles e volume e uma barra de carregamento com o nome do arquivo e a porcentagem, em preto, cinza e branco.">
+<style>
+@font-face{font-family:"Bebas Neue";src:url("BebasNeue-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+:root{box-sizing:border-box}
+html,body{height:100%;height:100dvh;margin:0;overscroll-behavior:none}
+body{margin:0;background:#000;overflow:hidden;position:fixed;inset:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#app{--u:1vh;position:fixed;left:0;top:0;width:100vw;height:100dvh;transform-origin:0 0;overflow:hidden;touch-action:none;background:#000;color:#fff;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+body.rapido #loadingCard{display:none}
+#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.78),transparent 55%),linear-gradient(to right,rgba(0,0,0,.55),transparent 55%)}
+#title{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-family:"Bebas Neue",Impact,"Arial Narrow",sans-serif;font-weight:400;font-size:calc(var(--u)*21);line-height:1;letter-spacing:0;color:#fff;margin:0;text-shadow:0 0 calc(var(--u)*4) rgba(0,0,0,.65)}
+.panel{position:absolute;left:calc(3% + env(safe-area-inset-left,0px));bottom:calc(var(--u)*4 + env(safe-area-inset-bottom,0px));width:calc(var(--u)*34);z-index:2}
+.btns{display:none;gap:calc(var(--u)*1);margin-bottom:calc(var(--u)*1.4)}
+.sq{width:calc(var(--u)*5.6);height:calc(var(--u)*5.6);border-radius:calc(var(--u)*1.2);background:rgba(18,18,20,.7);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.sq svg{width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);fill:#fff}
+.card{background:rgba(18,18,20,.72);border:1px solid rgba(255,255,255,.09);border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*1.8);backdrop-filter:blur(8px)}
+.music{display:flex;gap:calc(var(--u)*2.2);margin-bottom:calc(var(--u)*1.2)}
+.cover{flex:none;width:calc(var(--u)*6.5);height:calc(var(--u)*6.5);border-radius:calc(var(--u)*1.2);background:linear-gradient(145deg,#e8e8e8,#9a9a9a);display:flex;align-items:center;justify-content:center;color:#222;font-size:calc(var(--u)*5)}
+.info{flex:1;min-width:0}
+.name{font-size:calc(var(--u)*2.4);font-weight:600;line-height:1.15}
+.artist{font-size:calc(var(--u)*1.8);color:#aaa;margin-top:calc(var(--u)*.6)}
+.bar{position:relative;height:calc(var(--u)*.5);background:rgba(255,255,255,.18);border-radius:99px;margin-top:calc(var(--u)*1.6)}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:#fff;border-radius:99px;width:8%}
+.bar b{position:absolute;top:50%;left:8%;width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-sizing:border-box}
+.ctl{display:flex;align-items:center;gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*1.8)}
+.ctl svg{width:calc(var(--u)*2);height:calc(var(--u)*2);fill:#fff;cursor:pointer}
+.ctl .sp{flex:1}
+.vol{width:calc(var(--u)*9);position:relative;height:calc(var(--u)*.5);background:rgba(255,255,255,.18);border-radius:99px}
+.vol i{position:absolute;left:0;top:0;bottom:0;width:60%;background:#fff;border-radius:99px}.bar,.vol{touch-action:none;cursor:pointer}.bar::before,.vol::before{content:"";position:absolute;left:0;right:0;top:calc(var(--u)*-1.6);bottom:calc(var(--u)*-1.6)}
+.vol b{position:absolute;left:60%;top:50%;width:calc(var(--u)*1.6);height:calc(var(--u)*1.6);transform:translate(-50%,-50%);border-radius:50%;background:#fff;box-sizing:border-box}
+.ld{display:flex;justify-content:space-between;align-items:center;font-size:calc(var(--u)*1.8)}
+.ld span:first-child{background:rgba(255,255,255,.09);padding:calc(var(--u)*.8) calc(var(--u)*1.4);border-radius:calc(var(--u)*.9);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.ld span:last-child{color:#fff;margin-left:calc(var(--u)*1.5);white-space:nowrap;flex:none}
+.track{height:calc(var(--u)*.7);background:rgba(255,255,255,.15);border-radius:99px;margin-top:calc(var(--u)*1.6);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .3s linear}
+</style></head><body>
+<div id="app">
+<video id="bg" src="bg.mp4" autoplay muted loop playsinline preload="auto"></video>
+<div class="shade"></div>
+<h1 id="title">REALIDADE</h1>
+<div class="panel">
+<div class="btns">
+<div class="sq"><svg viewBox="0 0 24 24"><path d="M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zM6 8h2v2H6zm0 4h2v2H6zm3-4h2v2H9zm0 4h2v2H9zm3-4h2v2h-2zm0 4h2v2h-2zm3-4h2v2h-2zm0 4h2v2h-2zm3-4h2v2h-2zM8 15h8v1.5H8zm10-3h2v2h-2z"/></svg></div>
+<div class="sq"><svg viewBox="0 0 24 24"><path d="M6.4 4.9 4.9 6.4 10.5 12l-5.6 5.6 1.5 1.5L12 13.5l5.6 5.6 1.5-1.5L13.5 12l5.6-5.6-1.5-1.5L12 10.5z"/></svg></div>
+</div>
+<div class="card" style="margin-bottom:calc(var(--u)*1.2)"><div class="music">
+<div class="cover">♫</div>
+<div class="info">
+<div class="name" id="tn">1008 Grams</div>
+<div class="artist" id="ta">OT7 Quanny</div>
+<div class="bar" id="br"><i id="mp"></i><b id="mk"></b></div>
+</div>
+</div>
+<div class="ctl">
+<svg id="pv" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+<svg id="pp" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+<svg id="nx" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+<span class="sp"></span>
+<svg id="mt" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+<div class="vol" id="vl"><i id="vf"></i><b id="vk"></b></div>
+</div>
+</div>
+<div class="card" id="loadingCard" style="margin-top:calc(var(--u)*1.2)">
+<div class="ld"><span id="ln">Loading: </span><span id="lp">0%</span></div>
+<div class="track"><i id="lf"></i></div>
+</div>
+</div>
+</div>
+<script>
+function fit(){var W=innerWidth,H=innerHeight,s=document.getElementById("app").style;if(W>=H){s.width=W+"px";s.height=H+"px";s.transform="none";s.setProperty("--u",H/100+"px")}else{s.width=H+"px";s.height=W+"px";s.transform="translateX("+W+"px) rotate(90deg)";s.setProperty("--u",W/100+"px")}}
+fit();addEventListener("resize",fit);addEventListener("orientationchange",fit);
+try{screen.orientation.lock("landscape").catch(function(){})}catch(e){}
+var v=document.getElementById("bg");v.muted=true;var p=v.play();if(p&&p.catch)p.catch(function(){});
+document.addEventListener("touchstart",function(){v.play().catch(function(){})},{once:true});
+// Controle pelo app Android (evaluateJavascript). Sem animação falsa:
+// nome e % só mudam quando o download real avança (ver MainActivity).
+//  window.setModo("baixando") -> mostra card "Loading: arquivo XX%" + barra
+//  window.setModo("rapido")    -> esconde o card (só vídeo + REALIDADE + player)
+//  window.setArquivo(nome)     -> "Loading: <nome>"
+//  window.setProgresso(0..100) -> porcentagem e largura da barra
+window.setModo=function(modo){
+var rapido=modo==="rapido";
+document.body.classList.toggle("rapido",rapido);
+document.getElementById("loadingCard").style.display=rapido?"none":"";
+if(rapido){document.getElementById("lp").textContent="0%";document.getElementById("lf").style.width="0%"}
+};
+window.setArquivo=function(nome){
+if(document.body.classList.contains("rapido"))return;
+document.getElementById("ln").textContent="Loading: "+nome;
+};
+window.setProgresso=function(p){
+if(document.body.classList.contains("rapido"))return;
+p=Math.max(0,Math.min(100,Number(p)||0));
+document.getElementById("lp").textContent=Math.round(p)+"%";
+document.getElementById("lf").style.width=p+"%";
+};
+// Modo inicial sem piscar: o app carrega index.html#rapido ou #baixando
+if(location.hash==="#rapido")window.setModo("rapido");else window.setModo("baixando");
+var tr=[['1008 Grams','OT7 Quanny'],['Noite na Cidade','Artista 2'],['Asfalto','Artista 3']],ti=0,pl=true,pr=8,vo=60,lastv=60;
+var SPK='M3 9v6h4l5 5V4L7 9zm11.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z',MUTE='M3 9v6h4l5 5V4L7 9zm13.6 3 2.4-2.4-1.4-1.4-2.4 2.4-2.4-2.4-1.4 1.4 2.4 2.4-2.4 2.4 1.4 1.4 2.4-2.4 2.4 2.4 1.4-1.4z',PAUSE='M6 5h4v14H6zm8 0h4v14h-4z',PLAY='M8 5v14l11-7z';
+function $(i){return document.getElementById(i)}
+function ico(el,d){el.innerHTML='<path d="'+d+'"/>'}
+function drawBar(){$('mp').style.width=pr+'%';$('mk').style.left=pr+'%'}
+function drawVol(){$('vf').style.width=vo+'%';$('vk').style.left=vo+'%';ico($('mt'),vo===0?MUTE:SPK)}
+function track(n){ti=(n+tr.length)%tr.length;$('tn').textContent=tr[ti][0];$('ta').textContent=tr[ti][1];pr=0;drawBar()}
+function drag(el,cb){function mv(e){var r=el.getBoundingClientRect(),f=innerWidth<innerHeight?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;cb(Math.max(0,Math.min(1,f))*100)}el.addEventListener('pointerdown',function(e){el.setPointerCapture(e.pointerId);mv(e);el.onpointermove=mv});el.addEventListener('pointerup',function(){el.onpointermove=null})}
+$('pp').addEventListener('click',function(){pl=!pl;ico($('pp'),pl?PAUSE:PLAY)});
+$('pv').addEventListener('click',function(){if(pr>10)pr=0,drawBar();else track(ti-1)});
+$('nx').addEventListener('click',function(){track(ti+1)});
+$('mt').addEventListener('click',function(){if(vo>0){lastv=vo;vo=0}else{vo=lastv||60}drawVol()});
+drag($('br'),function(f){pr=f;drawBar()});
+drag($('vl'),function(f){vo=f;if(f>0)lastv=f;drawVol()});
+drawBar();drawVol();
+setInterval(function(){if(!pl)return;pr+=.3;if(pr>=100)track(ti+1);else drawBar()},300);
+</script></body></html>

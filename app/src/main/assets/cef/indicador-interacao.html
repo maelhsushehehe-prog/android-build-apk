@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indicador</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{
+    width:100%;height:100%;
+    background:transparent;
+    overflow:hidden;
+    pointer-events:none;
+  }
+
+  /*
+   * #ancora — wrapper absoluto posicionado pelo JS nas coordenadas 3D→2D.
+   * Tudo (indicador + botão) fica filho dele, centralizado no ponto do objeto.
+   * transform-origin:top center → o ponto de ancoragem é a base do indicador,
+   * que coincide com a cabeça/topo do NPC/objeto.
+   */
+  #ancora{
+    position:absolute;
+    left:0; top:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+
+    /* ancora pelo centro-X e pela base — o ponto left/top do Java aponta
+       para a posição projetada do topo do elemento no mundo */
+    transform:translate(-50%, -100%);
+
+    opacity:0;
+    transition:opacity 0.18s ease, transform 0.18s ease;
+    will-change:opacity, transform;
+    pointer-events:none;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+
+  #ancora.visible{
+    opacity:1;
+    transform:translate(-50%, calc(-100% - 6px));
+  }
+
+  /* ── Ícone flutuante (indicador 3D) ── */
+  .icone{
+    width:28px;
+    height:28px;
+    filter:drop-shadow(0 1px 4px rgba(0,0,0,0.75));
+    animation:pulso 1.6s ease-in-out infinite;
+    flex-shrink:0;
+  }
+  @keyframes pulso{
+    0%,100%{ transform:translateY(0px);  opacity:1;   }
+    50%    { transform:translateY(-4px); opacity:0.8; }
+  }
+
+  /* ── Label de tipo (NPC / VEÍCULO / OBJETO …) ── */
+  #label-tipo{
+    font-family:'Segoe UI',Arial,sans-serif;
+    font-size:10px;
+    font-weight:600;
+    color:#fff;
+    letter-spacing:.6px;
+    text-transform:uppercase;
+    text-shadow:0 1px 3px rgba(0,0,0,0.9), 0 0 6px rgba(0,0,0,0.6);
+    white-space:nowrap;
+    display:none;
+  }
+
+  /* ── Botão de interagir — fica logo abaixo do ícone ── */
+  #btn-interagir{
+    display:flex;
+    align-items:center;
+    gap:6px;
+
+    background:none;
+    border:0;
+    padding:0;
+    cursor:pointer;
+    color:#fff;
+    -webkit-tap-highlight-color:transparent;
+    pointer-events:auto;   /* o botão captura toque mesmo com o body none */
+    user-select:none;
+    -webkit-user-select:none;
+
+    /* entrada com pequeno atraso para sequenciar com o ícone */
+    transition:transform 0.12s, opacity 0.12s;
+  }
+
+  /* a bolinha azul */
+  #btn-interagir .ico{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    flex-shrink:0;
+    border:2px solid #5aaeff;
+    background:radial-gradient(circle at 35% 30%, #4aa3ff, #1769e8 70%);
+    box-shadow:
+      0 0 10px rgba(23,105,232,.8),
+      0 2px 8px rgba(0,0,0,.6);
+    display:grid;
+    place-items:center;
+    transition:transform 0.12s, box-shadow 0.12s;
+  }
+  #btn-interagir .ico svg{
+    width:16px;
+    height:16px;
+  }
+
+  /* texto da ação */
+  #btn-interagir .txt{
+    font-family:'Segoe UI',Arial,sans-serif;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.5px;
+    text-transform:uppercase;
+    text-shadow:
+      0 1px 4px rgba(0,0,0,1),
+      0 0 10px rgba(0,0,0,0.8);
+    white-space:nowrap;
+  }
+
+  /* feedback tátil */
+  #btn-interagir:active .ico{
+    transform:scale(0.84);
+    box-shadow:0 0 5px rgba(23,105,232,.4);
+  }
+
+  /* animação de confirmação ao tocar */
+  #btn-interagir.ok .ico{
+    animation:ok-pulse 0.32s ease;
+  }
+  @keyframes ok-pulse{
+    0%  { transform:scale(1);    }
+    40% { transform:scale(1.25); }
+    100%{ transform:scale(1);    }
+  }
+</style>
+</head>
+<body>
+
+<!--
+  #ancora: posicionado pelo JS nas coordenadas de tela do objeto.
+  Contém o ícone flutuante + botão, tudo colado ao NPC/objeto.
+-->
+<div id="ancora">
+
+  <!-- Ícone flutuante com silhueta de pessoa -->
+  <svg class="icone" viewBox="0 0 24 24" fill="none"
+       stroke="#fff" stroke-width="1.6" stroke-linecap="round"
+       aria-hidden="true">
+    <circle cx="12" cy="12" r="10.2"/>
+    <circle cx="12" cy="8.6" r="2.1" fill="#fff" stroke="none"/>
+    <path d="M12 10.5V14.6"/>
+    <path d="M7.8 14.2C7.8 16.6 16.2 16.6 16.2 14.2"/>
+  </svg>
+
+  <!-- Label do tipo (opcional) -->
+  <span id="label-tipo"></span>
+
+  <!-- Botão de interagir — aparece logo abaixo do ícone -->
+  <button id="btn-interagir" aria-label="Interagir">
+    <span class="ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10h.5V9a1.5 1.5 0 0 1 3 0v1.5h.5V10.5a1.5 1.5 0 0 1 3 0V15c0 3.2-2.2 5.2-5.2 5.2h-1.4c-2 0-3.3-1-4.4-2.6L5 13.8a1.4 1.4 0 0 1 2.2-1.7L9 14Z"
+              fill="#fff"/>
+      </svg>
+    </span>
+    <span class="txt" id="btn-label">Interagir</span>
+  </button>
+
+</div>
+
+<script>
+// ─── Elementos ────────────────────────────────────────────────────────────────
+const ancora    = document.getElementById('ancora');
+const labelTipo = document.getElementById('label-tipo');
+const btn       = document.getElementById('btn-interagir');
+const btnLabel  = document.getElementById('btn-label');
+
+// ─── Estado ───────────────────────────────────────────────────────────────────
+let _visible    = false;
+let _elementoId = -1;
+let _tipo       = '';
+
+// Mapa tipo → texto do botão
+const ACOES = {
+  'NPC':      'Falar',
+  'VEICULO':  'Entrar',
+  'CARRO':    'Entrar',
+  'MOTO':     'Entrar',
+  'OBJETO':   'Usar',
+  'PICKUP':   'Pegar',
+  'PORTA':    'Abrir',
+  'LOJA':     'Comprar',
+  'ITEM':     'Pegar',
+  '_default': 'Interagir'
+};
+
+function textoAcao(tipo) {
+  return ACOES[(tipo || '').toUpperCase().trim()] || ACOES['_default'];
+}
+
+/* ─── Áreas interativas (pass-through do toque) ─────────────────────────────
+   A WebView do Android consome TODO toque do overlay, mesmo com
+   pointer-events:none. Informamos ao Java o retângulo do botão quando ele está
+   visível; fora dele (e quando oculto) o toque passa direto para o jogo. */
+function reportAreas() {
+  try {
+    if (!window.Passthrough) return;
+    let rects = [];
+    if (_visible) {
+      const r = btn.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) rects = [[r.left, r.top, r.width, r.height]];
+    }
+    window.Passthrough.setHitAreas(JSON.stringify({ w: innerWidth, h: innerHeight, rects: rects }));
+  } catch (e) {}
+}
+addEventListener('load', () => requestAnimationFrame(reportAreas));
+addEventListener('resize', () => requestAnimationFrame(reportAreas));
+
+// ─── API pública (chamada pelo Java via evaluateJavascript) ───────────────────
+
+/**
+ * Posiciona toda a âncora (ícone + botão) sobre o objeto e exibe.
+ * sx, sy = coordenadas 2D projetadas do topo do elemento (pixels).
+ */
+function posicionar(sx, sy) {
+  ancora.style.left = sx + 'px';
+  ancora.style.top  = sy + 'px';
+  if (!_visible) mostrar();
+  requestAnimationFrame(reportAreas);
+}
+
+/**
+ * Atualiza o tipo do elemento e o texto do botão.
+ */
+function setTipo(tipo) {
+  _tipo = tipo || '';
+  if (_tipo) {
+    labelTipo.textContent  = _tipo;
+    labelTipo.style.display = 'block';
+  } else {
+    labelTipo.style.display = 'none';
+  }
+  btnLabel.textContent = textoAcao(_tipo);
+  btn.setAttribute('aria-label', textoAcao(_tipo));
+}
+
+/**
+ * Define id + tipo do elemento ativo.
+ * Chamado pelo Java antes de posicionar(), com o ID do C++.
+ */
+function setElementoAtivo(id, tipo) {
+  _elementoId = (id !== undefined && id !== null) ? id : -1;
+  setTipo(tipo);
+}
+
+/** Mostra o conjunto com animação. */
+function mostrar() {
+  _visible = true;
+  ancora.classList.add('visible');
+  requestAnimationFrame(reportAreas);
+}
+
+/** Esconde o conjunto com animação. */
+function esconder() {
+  if (!_visible) return;
+  _visible    = false;
+  _elementoId = -1;
+  _tipo       = '';
+  ancora.classList.remove('visible');
+  requestAnimationFrame(reportAreas);
+}
+
+// ─── Toque no botão ──────────────────────────────────────────────────────────
+btn.addEventListener('click', function() {
+  // feedback visual
+  btn.classList.remove('ok');
+  void btn.offsetWidth;
+  btn.classList.add('ok');
+
+  if (window.IndicadorBridge) {
+    try { window.IndicadorBridge.onInteragir(_elementoId, _tipo); } catch(e) {}
+  }
+});
+
+/*
+  API resumida para o Java (via evaluateJavascript):
+    setElementoAtivo(id, 'NPC')   → atualiza id e texto do botão
+    posicionar(sx, sy)            → move âncora e exibe
+    esconder()                    → oculta tudo
+
+  JS → Java (IndicadorBridge JavascriptInterface):
+    IndicadorBridge.onInteragir(id, tipo)
+*/
+</script>
+</body>
+</html>

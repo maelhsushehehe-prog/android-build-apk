@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icone do botao Jogar: circulo branco + gamepad (usado como drawableStart) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#FFFFFF" />
+            <size android:width="38dp" android:height="38dp" />
+        </shape>
+    </item>
+    <item android:width="21dp" android:height="21dp" android:gravity="center">
+        <vector xmlns:android="http://schemas.android.com/apk/res/android"
+            android:width="21dp" android:height="21dp"
+            android:viewportWidth="24" android:viewportHeight="24">
+            <path
+                android:fillColor="#0A84FF"
+                android:pathData="M21.58,4.14A5,5 0,0 0,18.06,2.5H5.94A5,5 0,0 0,2.42,4.14L1.09,8.62A5,5 0,0 0,1,10.5v4A3.5,3.5 0,0 0,4.5,18c.6,0 1.18,-.16 1.67,-.46L8,16.5h8l1.83,1.04c.49.3 1.07.46 1.67.46A3.5,3.5 0,0 0,23,14.5v-4a5,5 0,0 0,-.09,-1.88L21.58,4.14zM11,11H9v2H8v-2H6v-1h2V8h1v2h2v1zM16,13a1,1 0,1 1,1 -1,1 1,0 0,1 -1,1zM18.5,10.5A1,1 0,1 1,19.5,9.5a1,1 0,0 1 -1,1z" />
+        </vector>
+    </item>
+</layer-list>

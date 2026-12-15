@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Notificações</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  html, body {
+    width:100%; height:100%;
+    background:transparent;
+    overflow:hidden;
+    /* Overlay 100% pass-through: nenhum toque é capturado aqui,
+       tudo passa direto para o jogo. */
+    pointer-events:none;
+    -webkit-user-select:none; user-select:none;
+    -webkit-tap-highlight-color:transparent;
+    font-family:"Segoe UI", Roboto, Arial, sans-serif;
+  }
+
+  #host {
+    position:fixed;
+    top:9vh; right:1.6vw;
+    display:flex; flex-direction:column;
+    align-items:flex-end; gap:12px;
+    width:340px; max-width:70vw;
+    pointer-events:none;
+  }
+
+  .card {
+    position:relative;
+    width:100%;
+    display:flex; align-items:center; gap:14px;
+    padding:14px 18px;
+    border-radius:12px;
+    background:rgba(14,14,20,.92);
+    border-right:6px solid var(--c);
+    box-shadow:0 10px 30px rgba(0,0,0,.55);
+    transform:translateX(36px) scale(.97);
+    opacity:0;
+    overflow:hidden;
+    animation:cardIn .28s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+  .card.out { animation:cardOut .28s ease forwards; }
+
+  @keyframes cardIn  { to { transform:translateX(0) scale(1);     opacity:1; } }
+  @keyframes cardOut { to { transform:translateX(36px) scale(.97); opacity:0; } }
+
+  .icon {
+    flex:0 0 40px; width:40px; height:40px;
+    border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:21px; font-weight:700; color:#fff;
+    background:var(--c);
+    box-shadow:0 0 18px var(--glow);
+  }
+
+  .body { flex:1; min-width:0; }
+
+  .title {
+    font-size:15px; font-weight:700; letter-spacing:.4px;
+    text-transform:uppercase; color:var(--c);
+    margin-bottom:3px;
+  }
+
+  .msg {
+    font-size:14.5px; line-height:1.35;
+    color:#eaeaf2; word-wrap:break-word;
+  }
+
+  .bar {
+    position:absolute; left:0; bottom:0; height:4px;
+    width:100%; background:var(--c);
+    transform-origin:left center;
+    animation:barRun linear forwards;
+  }
+  @keyframes barRun { from { transform:scaleX(1); } to { transform:scaleX(0); } }
+
+  .card.--ok   { --c:#2ecc71; --glow:rgba(46,204,113,.55); }
+  .card.--err  { --c:#ff4d4d; --glow:rgba(255,77,77,.55); }
+  .card.--warn { --c:#ffb020; --glow:rgba(255,176,32,.55); }
+  .card.--info { --c:#3aa0ff; --glow:rgba(58,160,255,.55); }
+</style>
+</head>
+<body>
+  <div id="host"></div>
+<script>
+(function () {
+  "use strict";
+
+  // 4 tipos disponíveis: sucesso | erro | aviso | info
+  var TIPOS = {
+    sucesso: { cls:"--ok",   icone:"\u2714", titulo:"Sucesso"    }, // ✔
+    erro:    { cls:"--err",  icone:"\u2716", titulo:"Erro"       }, // ✖
+    aviso:   { cls:"--warn", icone:"!",      titulo:"Aviso"      },
+    info:    { cls:"--info", icone:"i",      titulo:"Informação" }
+  };
+
+  var host = document.getElementById("host");
+  var MAX_CARDS = 4;
+
+  function limparAntigos() {
+    while (host.children.length >= MAX_CARDS) host.removeChild(host.firstChild);
+  }
+
+  /**
+   * Exibe um card de notificação.
+   * Chamada pelo Java via evaluateJavascript:
+   *   mostrarNotificacao(tipo, titulo, msg [, ms])
+   */
+  window.mostrarNotificacao = function (tipo, titulo, msg, ms) {
+    var t   = TIPOS[tipo] || TIPOS.info;
+    var dur = (typeof ms === "number" && ms > 0) ? ms : 5000;
+
+    var card = document.createElement("div");
+    card.className = "card " + t.cls;
+
+    var icon = document.createElement("div");
+    icon.className = "icon";
+    icon.textContent = t.icone;
+
+    var body = document.createElement("div");
+    body.className = "body";
+
+    var h = document.createElement("div");
+    h.className = "title";
+    h.textContent = (titulo && titulo.length) ? titulo : t.titulo;
+
+    var p = document.createElement("div");
+    p.className = "msg";
+    p.textContent = msg || "";
+
+    body.appendChild(h);
+    body.appendChild(p);
+
+    var bar = document.createElement("div");
+    bar.className = "bar";
+    bar.style.animationDuration = dur + "ms";
+
+    card.appendChild(icon);
+    card.appendChild(body);
+    card.appendChild(bar);
+
+    limparAntigos();
+    host.appendChild(card);
+
+    setTimeout(function () {
+      card.classList.add("out");
+      setTimeout(function () {
+        if (card.parentNode) card.parentNode.removeChild(card);
+      }, 300);
+    }, dur);
+  };
+
+  // Compatibilidade com postMessage estilo NUI: {action:"notify", tipo, titulo, msg, ms}
+  window.addEventListener("message", function (e) {
+    var d = e && e.data;
+    if (!d || d.action !== "notify") return;
+    window.mostrarNotificacao(d.tipo, d.titulo, d.msg, d.ms);
+  });
+})();
+</script>
+</body>
+</html>

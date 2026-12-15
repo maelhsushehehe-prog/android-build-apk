@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cartão de servidor (676x225). Posição e tamanho definidos em MainActivity. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="676dp"
+    android:layout_height="225dp"
+    android:background="@drawable/bg_server_card"
+    android:clickable="true"
+    android:focusable="true">
+
+    <LinearLayout
+        android:layout_width="622dp"
+        android:layout_height="40dp"
+        android:layout_marginLeft="28dp"
+        android:layout_marginTop="30dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="42dp"
+            android:layout_height="30dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_flag" />
+
+        <TextView
+            android:id="@+id/server_name"
+            style="@style/Rp.Text.Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="12dp"
+            android:ellipsize="end"
+            android:textSize="28dp" />
+
+        <TextView
+            android:id="@+id/server_status"
+            style="@style/Rp.Text"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="12dp"
+            android:textColor="@color/rp_mut"
+            android:textSize="22dp" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageView
+            android:id="@+id/server_lock"
+            android:layout_width="22dp"
+            android:layout_height="22dp"
+            android:layout_marginRight="10dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_lock"
+            android:visibility="gone" />
+
+        <View
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:background="@drawable/dot_green" />
+
+        <TextView
+            style="@style/Rp.Text.Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="10dp"
+            android:text="@string/online"
+            android:textColor="@color/rp_green"
+            android:textSize="22dp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:layout_marginLeft="31dp"
+        android:layout_marginTop="99dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="38dp"
+            android:layout_height="32dp"
+            android:layout_marginRight="18dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_people" />
+
+        <TextView
+            android:id="@+id/server_count"
+            style="@style/Rp.Text.Bold"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="36dp" />
+
+        <TextView
+            style="@style/Rp.Text.Medium"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginLeft="2dp"
+            android:text="@string/max_players"
+            android:textColor="@color/rp_mut"
+            android:textSize="24dp" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="612dp"
+        android:layout_height="14dp"
+        android:layout_marginLeft="32dp"
+        android:layout_marginTop="175dp"
+        android:background="@drawable/bar_track">
+
+        <View
+            android:id="@+id/server_bar"
+            android:layout_width="0dp"
+            android:layout_height="match_parent" />
+    </FrameLayout>
+</FrameLayout>

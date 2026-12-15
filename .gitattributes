@@ -1,0 +1,5 @@
+# Scripts de shell precisam de LF no Linux (CI). Sem isto o gradlew
+# volta a ser commitado com CRLF do Windows e falha com
+# "/bin/sh^M: bad interpreter" no GitHub Actions.
+gradlew text eol=lf
+*.sh text eol=lf
