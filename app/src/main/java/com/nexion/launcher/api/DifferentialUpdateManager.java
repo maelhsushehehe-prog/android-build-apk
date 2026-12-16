@@ -129,7 +129,9 @@ public class DifferentialUpdateManager {
                 List<FileEntry> toDownload = new ArrayList<>();
                 long totalBytes = 0;
 
-                for (String relPath : JSONObject.getNames(remoteFiles)) {
+                java.util.Iterator<String> keys = remoteFiles.keys();
+                while (keys.hasNext()) {
+                    String relPath = keys.next();
                     JSONObject fileInfo = remoteFiles.optJSONObject(relPath);
                     if (fileInfo == null) continue;
 
