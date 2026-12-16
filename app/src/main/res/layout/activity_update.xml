@@ -76,7 +76,7 @@
         android:layout_height="160dp"
         app:rcProgressColor="#00d4ff"
         app:rcBackgroundColor="#2a2a4a"
-        app:rcWidth="12dp"
+        app:rcRadius="8dp"
         app:rcMax="100"
         app:rcProgress="0"
         app:layout_constraintTop_toBottomOf="@id/tvFileName"
