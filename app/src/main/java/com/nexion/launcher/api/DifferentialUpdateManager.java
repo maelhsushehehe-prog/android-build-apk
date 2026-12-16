@@ -172,17 +172,18 @@ public class DifferentialUpdateManager {
     public void downloadUpdate(List<FileEntry> files) {
         executor.execute(() -> {
             try {
-                int total = files.size();
+                final int total = files.size();
                 int done = 0;
 
                 for (FileEntry entry : files) {
                     if (Thread.currentThread().isInterrupted()) return;
 
+                    final int currentDone = done;
                     File destFile = entry.getDestFile();
                     destFile.getParentFile().mkdirs();
 
                     boolean ok = downloadFile(entry.remoteUrl, destFile, entry.expectedHash,
-                            (downloaded, totalFile) -> postProgress(entry, downloaded, totalFile, done, total));
+                            (downloaded, totalFile) -> postProgress(entry, downloaded, totalFile, currentDone, total));
 
                     postFileComplete(entry, ok);
 
