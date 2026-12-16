@@ -71,6 +71,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int LOADER_REQUEST_CODE = 1001;
     private static final int UPDATE_REQUEST_CODE = 1003;
     private static final int LAUNCHER_UPDATE_REQUEST_CODE = 1004;
+    private static final int DIFFERENTIAL_UPDATE_REQUEST_CODE = 1005;
     private static boolean isToastShown = false;
     private boolean isClientLocked = false;
     private int lastServerPlayers = -1;
@@ -1305,10 +1306,37 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void startGame() {
-        // Tela de carregamento REALIDADE (interface do zip), chamada ao apertar
-        // Jogar/Atualizar — NAO e a tela inicial (o launcher continua este MainActivity).
-        // Cache nao baixado: modo "baixando" (Loading: <arquivo> XX% em tempo real).
-        // Cache ja baixado: modo "rapido" (so a tela, sem nome/%). Depois abre o servidor (SAMP).
+        // Primeiro verifica update diferencial (arquivos CEF/assets modificados)
+        // Se houver, abre UpdateActivity; ao terminar, chama startGameReal()
+        com.nexion.launcher.api.DifferentialUpdateManager diffUpdate =
+                new com.nexion.launcher.api.DifferentialUpdateManager(this);
+        diffUpdate.setCallback(new com.nexion.launcher.api.DifferentialUpdateManager.Callback() {
+            @Override
+            public void onCheckComplete(boolean hasUpdate, int remoteVersionCode, String remoteVersionName,
+                                        List<com.nexion.launcher.api.DifferentialUpdateManager.FileEntry> toDownload, long totalBytes) {
+                runOnUiThread(() -> {
+                    if (hasUpdate && toDownload != null && !toDownload.isEmpty()) {
+                        // Tem update diferencial: abre tela de download
+                        Intent updateIntent = new Intent(MainActivity.this, com.nexion.launcher.activity.UpdateActivity.class);
+                        startActivityForResult(updateIntent, DIFFERENTIAL_UPDATE_REQUEST_CODE);
+                    } else {
+                        // Sem update ou erro: inicia o jogo direto
+                        startGameReal();
+                    }
+                });
+            }
+            @Override public void onProgress(com.nexion.launcher.api.DifferentialUpdateManager.FileEntry entry, long d, long t, int fd, int ft) {}
+            @Override public void onFileComplete(com.nexion.launcher.api.DifferentialUpdateManager.FileEntry entry, boolean success) {}
+            @Override public void onAllComplete(boolean success) {}
+            @Override public void onError(String error) {
+                runOnUiThread(() -> startGameReal()); // Em erro, tenta jogar mesmo assim
+            }
+        });
+        diffUpdate.checkForUpdate();
+    }
+
+    /** Inicia o jogo de verdade (LoadingActivity → SAMP) */
+    private void startGameReal() {
         Intent loading = new Intent(MainActivity.this, com.nexion.loading.LoadingActivity.class);
         loading.putExtra("modo", cacheJaBaixado() ? "rapido" : "baixando");
         loading.putExtra("destino", "com.nexion.online.SAMP");
@@ -1385,6 +1413,15 @@ public class MainActivity extends AppCompatActivity {
                 safeShowToast("Atualização não instalada. Iniciando a versão atual...");
                 startGame();
             }
+        }
+
+        if (requestCode == DIFFERENTIAL_UPDATE_REQUEST_CODE) {
+            if (resultCode == RESULT_OK) {
+                safeShowToast("Atualização aplicada!");
+            } else {
+                safeShowToast("Atualização cancelada ou falhou. Iniciando versão atual...");
+            }
+            startGameReal();
         }
 
         if (requestCode == LAUNCHER_UPDATE_REQUEST_CODE) {

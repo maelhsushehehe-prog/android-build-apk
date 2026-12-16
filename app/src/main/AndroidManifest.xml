@@ -109,6 +109,12 @@
             android:exported="false"/>
 
         <activity
+            android:name="com.nexion.launcher.activity.UpdateActivity"
+            android:screenOrientation="landscape"
+            android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"
+            android:exported="false"/>
+
+        <activity
             android:name="com.nexion.launcher.activity.ClientActivity"
             android:screenOrientation="landscape"
             android:theme="@style/Theme.AppCompat.Light.NoActionBar.FullScreen"

@@ -1,0 +1,31 @@
+{
+  "versionCode": 112,
+  "versionName": "build_1.0.7",
+  "baseUrl": "https://pride-russia-game.ru/updates/files/",
+  "files": {
+    "cef/selecao-personagem.html": {
+      "hash": "b22af902ad93d2737e308ed69e7809a528e3cde20a5538f09bed502b0add6648",
+      "size": 51294
+    },
+    "cef/hotbar.html": {
+      "hash": "a1b2c3d4e5f6...",
+      "size": 12345
+    },
+    "cef/inventario.html": {
+      "hash": "f6e5d4c3b2a1...",
+      "size": 23456
+    },
+    "cef/roda-interacao.html": {
+      "hash": "1a2b3c4d5e6f...",
+      "size": 8765
+    },
+    "cef/notificacao.html": {
+      "hash": "fedcba987654...",
+      "size": 5432
+    },
+    "cef/indicador-interacao.html": {
+      "hash": "1234567890ab...",
+      "size": 4321
+    }
+  }
+}
