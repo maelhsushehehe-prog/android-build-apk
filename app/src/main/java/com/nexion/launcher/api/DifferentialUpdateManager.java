@@ -7,7 +7,7 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import com.lurion.launcher.api.Api;
+import com.nexion.launcher.api.Api;
 
 import java.io.File;
 import java.io.FileInputStream;
