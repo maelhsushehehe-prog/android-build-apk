@@ -9,8 +9,8 @@
 <style>
 :root{color-scheme:dark;--b:#2f8fe8;--bl:#3fa3f6;--pn:#414959;--fd:#666e7c;--err:#e5484d}
 *{box-sizing:border-box;margin:0;padding:0}
-html{font-size:10px;height:100%;background:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{height:100%;overflow:hidden;background:transparent;font-family:Montserrat,"Segoe UI",Arial,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.06rem}
+html{font-size:10px;width:100%;height:100%;overflow:hidden;background:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;background:transparent;font-family:Montserrat,"Segoe UI",Arial,sans-serif;color:#fff;text-transform:uppercase;letter-spacing:.06rem}
 .stage{position:absolute;left:0;top:0;width:2460px;height:1080px;transform-origin:0 0}
 .a{position:absolute}
 svg.i{width:1em;height:1em;fill:currentColor;flex:none}
@@ -358,20 +358,27 @@ $('#ok').onclick=()=>{
 $('#del').onclick=()=>{$('#delTxt').textContent='Tem certeza que deseja deletar o personagem '+ch.nome+' '+ch.sobre+'?';$('#ovDel').classList.add('on')};
 $('#dNo').onclick=()=>$('#ovDel').classList.remove('on');
 $('#dYes').onclick=()=>{try{if(window.PersonagemBridge&&window.PersonagemBridge.deletar)window.PersonagemBridge.deletar(1)}catch(e){}ch=null;sel=-1;$('#ovDel').classList.remove('on');render();toast('Personagem deletado')};
+function _vp(){const vv=window.visualViewport;return[(vv&&vv.width)||innerWidth||document.documentElement.clientWidth||0,(vv&&vv.height)||innerHeight||document.documentElement.clientHeight||0]}
 function fit(){
-  const w=innerWidth,h=innerHeight,st=$('#stage');
+  const vp=_vp(),w=vp[0],h=vp[1],st=$('#stage');
   if(!st||!w||!h)return;
-  if(h>w){const k=Math.min(h/2460,w/1080);st.style.transform='translate('+((w+1080*k)/2)+'px,'+((h-2460*k)/2)+'px) rotate(90deg) scale('+k+')'}
-  else{const k=Math.min(w/2460,h/1080);st.style.transform='translate('+((w-2460*k)/2)+'px,'+((h-1080*k)/2)+'px) scale('+k+')'}
+  // Margem de 6% e teto de escala 1: a tela nunca encosta nas bordas,
+  // nunca passa da tela nem e ampliada alem do desenho (2460x1080)
+  const M=0.94;
+  if(h>w){const k=Math.min(1,(w*M)/1080,(h*M)/2460);st.style.transform='translate('+((w+1080*k)/2)+'px,'+((h-2460*k)/2)+'px) rotate(90deg) scale('+k+')'}
+  else{const k=Math.min(1,(w*M)/2460,(h*M)/1080);st.style.transform='translate('+((w-2460*k)/2)+'px,'+((h-1080*k)/2)+'px) scale('+k+')'}
 }
 addEventListener('resize',fit);
-addEventListener('orientationchange',()=>setTimeout(fit,60));
+addEventListener('orientationchange',()=>{setTimeout(fit,60);setTimeout(fit,300)});
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 fit();
+addEventListener('load',fit);
+requestAnimationFrame(fit);
 // A WebView comeca oculta (GONE) e so ganha o tamanho real ao aparecer:
-// refaz o encaixe sempre que o tamanho da tela mudar, sem alterar nenhum tamanho interno
-let _fw=0,_fh=0;
-setInterval(()=>{if(innerWidth!==_fw||innerHeight!==_fh){_fw=innerWidth;_fh=innerHeight;fit()}},200);
+// refaz o encaixe ate estabilizar (3s) e sempre que o tamanho da tela mudar,
+// sem alterar nenhum tamanho interno do desenho
+let _fw=0,_fh=0,_n=0;
+const _iv=setInterval(()=>{const vp=_vp();if(!vp[0]||!vp[1])return;if(vp[0]!==_fw||vp[1]!==_fh){_fw=vp[0];_fh=vp[1];fit()}if(++_n>20)clearInterval(_iv)},150);
 const MO='Hannah Aubrey Jasmine Gisele Amelia Isabella Zoe Ava Camila Violet Sophia Evelyn Nicole Ashley Gracie Brianna Natalie Olivia Elizabeth Charlotte Emma'.split(' ');
 const FA='Benjamin Daniel Joshua Noah Andrew Juan Alex Isaac Evan Ethan Vincent Angel Diego Adrian Gabriel Michael Santiago Kevin Louis Samuel Anthony Claude Niko John'.split(' ');
 const DEF={g:'m',tab:'m',m:0,f:0,s:.63,k:.75,z:4,w:.5};

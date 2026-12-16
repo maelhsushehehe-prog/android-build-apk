@@ -180,6 +180,10 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         mSelecaoWebView.post(() -> {
             try { mSelecaoWebView.evaluateJavascript("if(window.fit)fit();", null); } catch (Exception ignored) {}
         });
+        // Repete apos a WebView ganhar o tamanho real ao sair de GONE
+        mSelecaoWebView.postDelayed(() -> {
+            try { mSelecaoWebView.evaluateJavascript("if(window.fit)fit();", null); } catch (Exception ignored) {}
+        }, 250);
     }
 
     @android.annotation.SuppressLint("SetJavaScriptEnabled")
@@ -200,6 +204,15 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         // Sem cache: atualizacoes da tela (assets/cef) valem na hora, sem pagina antiga presa
         mSelecaoWebView.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
         mSelecaoWebView.clearCache(true);
+        // Reencaixa a escala quando a pagina (re)carrega: o fit() do HTML
+        // roda com o tamanho real da tela, nunca com a WebView ainda oculta
+        mSelecaoWebView.setWebViewClient(new android.webkit.WebViewClient() {
+            @Override
+            public void onPageFinished(android.webkit.WebView view, String url) {
+                super.onPageFinished(view, url);
+                ajustarEscalaSelecao();
+            }
+        });
 
         mSelecaoWebView.addJavascriptInterface(new Object() {
             @android.webkit.JavascriptInterface
