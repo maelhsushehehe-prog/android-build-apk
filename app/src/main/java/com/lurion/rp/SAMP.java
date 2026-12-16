@@ -213,6 +213,24 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 ajustarEscalaSelecao();
             }
         });
+        // Nao reajustar escala quando o teclado abre/fecha: a WebView nao deve redimensionar
+        // (Manifest ja tem adjustNothing), mas blindamos no Java monitorando a raiz da view
+        final View rootView = findViewById(android.R.id.content);
+        if (rootView != null) {
+            rootView.getViewTreeObserver().addOnGlobalLayoutListener(new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                int lastHeight = -1;
+                @Override
+                public void onGlobalLayout() {
+                    int h = rootView.getHeight();
+                    if (lastHeight > 0 && Math.abs(h - lastHeight) > lastHeight * 0.15) {
+                        // Mudanca brusca de altura = teclado; ignora
+                        return;
+                    }
+                    lastHeight = h;
+                    ajustarEscalaSelecao();
+                }
+            });
+        }
 
         mSelecaoWebView.addJavascriptInterface(new Object() {
             @android.webkit.JavascriptInterface

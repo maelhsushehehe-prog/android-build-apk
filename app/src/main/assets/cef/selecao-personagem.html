@@ -359,18 +359,23 @@ $('#del').onclick=()=>{$('#delTxt').textContent='Tem certeza que deseja deletar 
 $('#dNo').onclick=()=>$('#ovDel').classList.remove('on');
 $('#dYes').onclick=()=>{try{if(window.PersonagemBridge&&window.PersonagemBridge.deletar)window.PersonagemBridge.deletar(1)}catch(e){}ch=null;sel=-1;$('#ovDel').classList.remove('on');render();toast('Personagem deletado')};
 function _vp(){const vv=window.visualViewport;return[(vv&&vv.width)||innerWidth||document.documentElement.clientWidth||0,(vv&&vv.height)||innerHeight||document.documentElement.clientHeight||0]}
+let _lastW=0,_lastH=0,_kbTimer=0;
 function fit(){
   const vp=_vp(),w=vp[0],h=vp[1],st=$('#stage');
   if(!st||!w||!h)return;
+  // Ignora resize causado pelo teclado: largura nao muda, so altura cai >15%
+  if(_lastW&&w===_lastW&&h<_lastH*0.85)return;
+  _lastW=w; _lastH=h;
   // Margem de 6% e teto de escala 1: a tela nunca encosta nas bordas,
   // nunca passa da tela nem e ampliada alem do desenho (2460x1080)
   const M=0.94;
   if(h>w){const k=Math.min(1,(w*M)/1080,(h*M)/2460);st.style.transform='translate('+((w+1080*k)/2)+'px,'+((h-2460*k)/2)+'px) rotate(90deg) scale('+k+')'}
   else{const k=Math.min(1,(w*M)/2460,(h*M)/1080);st.style.transform='translate('+((w-2460*k)/2)+'px,'+((h-1080*k)/2)+'px) scale('+k+')'}
 }
-addEventListener('resize',fit);
+function fitDebounced(){clearTimeout(_kbTimer);_kbTimer=setTimeout(fit,120)}
+addEventListener('resize',fitDebounced);
 addEventListener('orientationchange',()=>{setTimeout(fit,60);setTimeout(fit,300)});
-if(window.visualViewport)visualViewport.addEventListener('resize',fit);
+if(window.visualViewport)visualViewport.addEventListener('resize',fitDebounced);
 fit();
 addEventListener('load',fit);
 requestAnimationFrame(fit);
