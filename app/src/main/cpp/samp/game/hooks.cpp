@@ -957,6 +957,11 @@ void AND_TouchEvent_hook(int type, int num, int posX, int posY)
                     return AND_TouchEvent(1, 0, 0, 0);
                 }
             }
+
+            // Controles nativos de toque (joystick, sprint, soco, tiro, etc.)
+            // Tenta processar antes de encaminhar ao GTA.
+            if (NexionControls::HandleTouch(type, num, posX, posY))
+                return;
         }
     }
 

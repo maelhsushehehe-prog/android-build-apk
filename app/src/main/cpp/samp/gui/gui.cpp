@@ -687,6 +687,10 @@ namespace
         ImDrawList* draw = ImGui::GetBackgroundDrawList();
         NexionMiniMap::Draw(draw, io.DisplaySize, scale);
 
+        // Desenha os controles nativos de toque (joystick, sprint, soco, tiro, etc.)
+        // antes do HUD para ficarem atrás dos elementos de UI mas acima do jogo.
+        NexionControls::Draw(draw, io.DisplaySize, scale);
+
         // O mapa grande abre em modo limpo: o próprio minimapa já desenhou a
         // cartografia e o botão Fechar; as cápsulas e status não devem sobrepor o mapa.
         if (NexionMiniMap::IsLargeMapOpen()) return;
