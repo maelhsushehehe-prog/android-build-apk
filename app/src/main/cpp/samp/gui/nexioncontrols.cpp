@@ -121,7 +121,9 @@ namespace NexionControls
         std::array<bool, static_cast<size_t>(Action::Count)> g_actionHeld{};
         std::array<bool, static_cast<size_t>(Action::Count)> g_actionJustPressed{};
 
-        bool g_enabled = false;
+        // Habilitado por padrão: assim que o jogador spawna, os controles respondem.
+        // Draw() reforça para true a cada frame.
+        bool g_enabled = true;
         int g_movePointer = -1;
         int g_lookPointer = -1;
         ImVec2 g_moveCenter(0.0f, 0.0f);
@@ -632,6 +634,8 @@ namespace NexionControls
         CPlayerPed* ped = pGame->FindPlayerPed();
         if (!ped) return;
 
+        // Mantém controles habilitados assim que o HUD desenha — assim HandleTouch
+        // funciona mesmo se o primeiro toque chegar antes do primeiro frame de render.
         g_enabled = true;
         g_lastDisplaySize = displaySize;
         g_lastScale = scale;
@@ -1023,7 +1027,9 @@ namespace NexionControls
 
     bool EditorButtonVisible(int context, int buttonId)
     {
-        return false;
+        // Permite customização de posição/tamanho/opacidade via painel de editar controles.
+        // Retornar true faz GetEditorButton ser chamado para aplicar valores salvos.
+        return true;
     }
 
     void GetEditorButton(int context, int buttonId, const ImVec2& display,

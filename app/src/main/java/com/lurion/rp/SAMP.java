@@ -48,15 +48,13 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     // WebView de criação antiga removida: criação agora é na tela de seleção (HTML novo)
     /** WebView do indicador de interação — flutua sobre elementos interativos */
     private android.webkit.WebView mIndicadorWebView;
-    /** WebView da hotbar (a "mão" do personagem) — sempre visível durante o jogo */
-    private android.webkit.WebView mHotbarWebView;
     /** WebView das notificações — overlay pass-through (toques vão pro jogo) */
     private android.webkit.WebView mNotificacaoWebView;
     /** A página de notificação terminou de carregar? */
     private boolean mNotifPronta = false;
     /** Notificação aguardando a página carregar (JS pronto). */
     private String[] mNotifPendente;
-    /** Último JSON de inventário recebido — reinjetado quando a hotbar termina de carregar */
+    /** Último JSON de inventário recebido (hotbar removida — usa inventário nativo) */
     private String mLastInvJson;
     /** Slot escolhido na tela de seleção — usado ao criar/salvar personagem */
     private int mSlotAtual = 1;
@@ -839,10 +837,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
             mSelecaoWebView.destroy();
             mSelecaoWebView = null;
         }
-        if (mHotbarWebView != null) {
-            mHotbarWebView.destroy();
-            mHotbarWebView = null;
-        }
         mLastInvJson = null;
         mRpData.reset();
         // ──────────────────────────────────────────────────────────────────
@@ -981,10 +975,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
                 if (json.startsWith("#RP#")) json = json.substring(4);
                 final String dadosFinal = json;
                 runOnUiThread(() -> {
-                    // A hotbar é criada ao receber o primeiro inventário (já in-game)
-                    if (mHotbarWebView == null) initHotbarWebView();
                     mLastInvJson = dadosFinal;
-                    injectHotbar(dadosFinal);
                     if (mInventarioWebView != null &&
                         mInventarioWebView.getVisibility() == View.VISIBLE) {
                         mInventarioWebView.evaluateJavascript(
@@ -1318,8 +1309,6 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
         runOnUiThread(() -> {
             try {
                 if (mRodaWebView != null) mRodaWebView.setVisibility(View.GONE);
-                // A hotbar flutuante é ocultada — o inventário tem a própria faixa
-                if (mHotbarWebView != null) mHotbarWebView.setVisibility(View.GONE);
                 if (mInventarioWebView == null) initInventarioWebView();
                 mInventarioWebView.setVisibility(View.VISIBLE);
                 mInventarioWebView.bringToFront();
@@ -1338,77 +1327,7 @@ public class SAMP extends GTASA implements CustomKeyboard.InputListener, HeightP
     public void hideInventario() {
         runOnUiThread(() -> {
             if (mInventarioWebView != null) mInventarioWebView.setVisibility(View.GONE);
-            // Reexibe a hotbar flutuante ao sair do inventário
-            if (mHotbarWebView != null) mHotbarWebView.setVisibility(View.VISIBLE);
         });
-    }
-
-    // =========================================================================
-    //  HOTBAR — a "mão" do personagem (overlay sempre visível)
-    // =========================================================================
-
-    /**
-     * Cria a WebView da hotbar (lazy — só na primeira vez que o servidor
-     * envia o inventário). Fica SEMPRE visível; o HTML usa
-     * pointer-events:none no body e pointer-events:all apenas nos slots,
-     * então os toques fora dos slots passam direto para o jogo.
-     */
-    @android.annotation.SuppressLint("SetJavaScriptEnabled")
-    private void initHotbarWebView() {
-        if (mHotbarWebView != null) return;
-        // WebView com pass-through: só captura o toque sobre os slots da hotbar;
-        // os demais toques passam direto para o jogo.
-        com.lurion.rp.ui.TouchPassthroughWebView hotbarPassthrough =
-                new com.lurion.rp.ui.TouchPassthroughWebView(this);
-        mHotbarWebView = hotbarPassthrough;
-        hotbarPassthrough.addJavascriptInterface(hotbarPassthrough, "Passthrough");
-        mHotbarWebView.setBackgroundColor(0); // transparente
-        mHotbarWebView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        mHotbarWebView.getSettings().setJavaScriptEnabled(true);
-        mHotbarWebView.getSettings().setAllowFileAccess(true);
-        mHotbarWebView.getSettings().setAllowFileAccessFromFileURLs(true);
-        mHotbarWebView.getSettings().setAllowUniversalAccessFromFileURLs(true);
-
-        // ── HotbarBridge: recebe toques nos slots do HTML ────────────────────
-        mHotbarWebView.addJavascriptInterface(new Object() {
-            @android.webkit.JavascriptInterface
-            public void onAction(String evento, String dados) {
-                Log.d(TAG, "[Hotbar] " + evento + ": " + dados);
-                // Sem URL-encode pelo mesmo motivo do inventario: o limite de 128
-                // caracteres do comando cortava o payload JSON e a hotbar nao
-                // recebia o destino.
-                try {
-                    nativeSendChatCommand("/!rp cmd=INV_ACTION&evento=" + evento
-                        + "&dados=" + dados);
-                } catch (UnsatisfiedLinkError e) {}
-            }
-        }, "HotbarBridge");
-        // ─────────────────────────────────────────────────────────────────────
-
-        // Reaplica o último inventário assim que a página terminar de carregar
-        mHotbarWebView.setWebViewClient(new android.webkit.WebViewClient() {
-            @Override
-            public void onPageFinished(android.webkit.WebView view, String url) {
-                if (mLastInvJson != null) injectHotbar(mLastInvJson);
-            }
-        });
-
-        android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-            android.view.ViewGroup.LayoutParams.MATCH_PARENT);
-        ViewGroup root = findViewById(android.R.id.content);
-        if (root != null) root.addView(mHotbarWebView, lp);
-        mHotbarWebView.setVisibility(View.VISIBLE);
-        mHotbarWebView.loadUrl(loadCefUrl("hotbar.html"));
-    }
-
-    /** Injeta o JSON do inventário na hotbar (só atualiza os slots). */
-    private void injectHotbar(String json) {
-        if (mHotbarWebView == null || json == null) return;
-        mHotbarWebView.evaluateJavascript(
-            "if(typeof carregarHotbar==='function'){carregarHotbar('" +
-            json.replace("'", "\\'") + "');}",
-            null);
     }
 
     /**
