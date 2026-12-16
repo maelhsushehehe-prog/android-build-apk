@@ -1,7 +1,7 @@
 package com.nexion.launcher.api;
 
 public class Api {
-    private static final String BASE_URL = "https://pride-russia-game.ru";
+    public static final String BASE_URL = "https://pride-russia-game.ru";
     private static final String DATA_TEST_URL = BASE_URL + "/data_test";
 
     public static final String GAME_CACHE_ZIP =

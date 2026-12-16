@@ -21,7 +21,7 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 
 import com.akexorcist.roundcornerprogressbar.RoundCornerProgressBar;
-import com.nexion.launcher.api.Api;
+import com.lurion.launcher.api.Api;
 import com.nexion.launcher.api.DifferentialUpdateManager;
 import com.nexion.online.R;
 
